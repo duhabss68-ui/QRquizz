@@ -216,8 +216,119 @@ function vPreguntas(){
   const lista=D.sets.map(s=>'<div class="lista-item" onclick="ir(\'preguntas\',{set:\''+s.id+'\'})"><span style="font-size:28px">📝</span><span class="t">'+esc(s.name)+'</span><span class="s">'+s.qs.length+' pregunta'+(s.qs.length===1?'':'s')+'</span></div>').join('');
   return banda('','preguntas','Mis preguntas','Cada juego es una lista de preguntas. Por ejemplo, «Fracciones» o «Repaso del bimestre».')+
   (lista||'<div class="aviso"><div>'+qubi('feliz',56)+'</div><div><b>Aún no tienes juegos de preguntas.</b><br>Pulsa el botón amarillo para crear el primero.</div></div>')+
-  '<div class="fila" style="margin-top:18px"><button class="btn amarillo grande" onclick="nuevoSet()">➕ Nuevo juego de preguntas</button></div>';
+  '<div class="fila" style="margin-top:18px"><button class="btn amarillo grande" onclick="nuevoSet()">➕ Nuevo juego de preguntas</button><label class="btn grande" style="cursor:pointer">📥 Importar de Word o Excel<input type="file" accept=".docx,.xlsx,.csv" style="display:none" onchange="importaPreg(this)"></label><button class="btn" onclick="plantilla()">📄 Bajar plantilla</button></div><p class="nota" style="margin-top:10px">Excel: columnas Pregunta, A, B, C, D, Correcta. Word: cada pregunta seguida de líneas A) B) C) D) y «Respuesta: B» (o la correcta en negritas).</p>';
 }
+
+/* ===== importar preguntas de Word / Excel / CSV (sin internet) ===== */
+async function zipLee(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}
+  if(e<0)throw new Error('zip');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={};
+  for(let k=0;k<n;k++){
+    const met=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const nom=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    if(!/^(xl\/(sharedStrings|worksheets\/sheet\d+)\.xml|word\/document\.xml)$/.test(nom))continue;
+    const lo=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true),dat=u8.subarray(lo,lo+csz);
+    out[nom]=met===0?new TextDecoder().decode(dat):new TextDecoder().decode(await new Response(new Blob([dat]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  }
+  return out;
+}
+function colNum(r){const m=/^([A-Z]+)/.exec(r);let n=0;for(const ch of m[1])n=n*26+ch.charCodeAt(0)-64;return n-1;}
+function xlsxFilas(z){
+  const ss=[];if(z['xl/sharedStrings.xml']){const d=new DOMParser().parseFromString(z['xl/sharedStrings.xml'],'text/xml');d.querySelectorAll('si').forEach(si=>ss.push([...si.getElementsByTagName('t')].map(t=>t.textContent).join('')));}
+  const hoja=Object.keys(z).filter(k=>/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.match(/(\d+)\.xml/)[1])-parseInt(b.match(/(\d+)\.xml/)[1]))[0];
+  if(!hoja)throw new Error('sin hoja');
+  const d=new DOMParser().parseFromString(z[hoja],'text/xml'),filas=[];
+  d.querySelectorAll('row').forEach(r=>{const f=[];r.querySelectorAll('c').forEach(c=>{const i=colNum(c.getAttribute('r')),t=c.getAttribute('t'),v=c.querySelector('v');let x='';
+    if(t==='s'&&v)x=ss[+v.textContent]||'';else if(t==='inlineStr')x=[...c.getElementsByTagName('t')].map(q=>q.textContent).join('');else if(v)x=v.textContent;f[i]=String(x).trim();});
+    for(let i=0;i<f.length;i++)if(f[i]==null)f[i]='';filas.push(f);});
+  return filas;
+}
+function csvFilas(t){
+  t=t.replace(/^﻿/,'');const sep=((t.split('\n')[0]||'').split(';').length>(t.split('\n')[0]||'').split(',').length)?';':',';
+  const filas=[];let f=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++;}else q=false;}else c+=ch;}
+    else if(ch==='"')q=true;else if(ch===sep){f.push(c.trim());c='';}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;f.push(c.trim());filas.push(f);f=[];c='';}else c+=ch;}
+  if(c!==''||f.length){f.push(c.trim());filas.push(f);}
+  return filas.filter(r=>r.some(x=>x));
+}
+const LETRAS='ABCD';
+function filasAPreguntas(filas){
+  const qs=[],prob=[];if(!filas.length)return{qs,prob};
+  const h=filas[0].map(x=>(x||'').toLowerCase());
+  const esHead=h.some(x=>/preg|question|reactivo/.test(x))||(h.some(x=>/correct|respuesta|answer/.test(x)));
+  let ci={p:0,o:[1,2,3,4],c:5};
+  if(esHead){
+    const find=re=>h.findIndex(x=>re.test(x));
+    const p=find(/preg|question|reactivo/);if(p>=0)ci.p=p;
+    const o=['a','b','c','d'].map(l=>h.findIndex(x=>new RegExp('^(opci[oó]n\\s*)?'+l+'$').test(x.trim())||new RegExp('^'+l+'[\\)\\.]?\\s').test(x)));
+    if(o.every(i=>i>=0))ci.o=o;
+    const c=find(/correct|respuesta|answer|clave/);if(c>=0)ci.c=c;
+  }
+  filas.slice(esHead?1:0).forEach((f,i)=>{
+    const n=i+(esHead?2:1),t=(f[ci.p]||'').trim(),o=ci.o.map(j=>(f[j]||'').trim()),cr=(f[ci.c]||'').trim();
+    if(!t&&!o.some(x=>x))return;
+    if(!t){prob.push('Fila '+n+': falta la pregunta');return;}
+    if(o.filter(x=>x).length<2){prob.push('Fila '+n+': necesita al menos 2 opciones');return;}
+    let c=-1;const u=cr.toUpperCase().replace(/[\)\.\s]/g,'');
+    if(/^[A-D]$/.test(u))c=LETRAS.indexOf(u);else if(/^[1-4]$/.test(u))c=+u-1;else if(cr)c=o.findIndex(x=>x.toLowerCase()===cr.toLowerCase());
+    if(c<0||!o[c]){prob.push('Fila '+n+': no entendí cuál es la correcta («'+cr+'»)');return;}
+    qs.push({t,o,c});
+  });
+  return{qs,prob};
+}
+function docxPreguntas(z){
+  const d=new DOMParser().parseFromString(z['word/document.xml'],'text/xml'),ps=[];
+  d.getElementsByTagName('w:p').length;
+  [...d.getElementsByTagName('w:p')].forEach(p=>{let tx='',neg=false,todo=true,cnt=0;
+    [...p.getElementsByTagName('w:r')].forEach(r=>{const t=[...r.getElementsByTagName('w:t')].map(x=>x.textContent).join('');if(!t.trim())return;cnt++;
+      const b=r.getElementsByTagName('w:b')[0],bv=b&&b.getAttribute('w:val');const esN=b&&bv!=='0'&&bv!=='false';if(esN)neg=true;else todo=false;
+      const hl=r.getElementsByTagName('w:highlight')[0];if(hl)neg=true,todo=todo;tx+=t;});
+    tx=tx.replace(/\s+/g,' ').trim();if(tx)ps.push({tx,neg:neg&&cnt>0,todoNeg:todo&&cnt>0});});
+  const qs=[],prob=[];let q=null;
+  const cierra=()=>{if(!q)return;const o=q.o.filter(x=>x!=null);
+    if(!q.t||q.o.filter(x=>x).length<2)prob.push('«'+(q.t||'(sin texto)').slice(0,40)+'»: necesita pregunta y al menos 2 opciones');
+    else if(q.c<0||!q.o[q.c])prob.push('«'+q.t.slice(0,40)+'»: no encontré la respuesta correcta (usa «Respuesta: B», un *, o letra en negritas)');
+    else qs.push({t:q.t,o:[0,1,2,3].map(i=>q.o[i]||''),c:q.c});q=null;};
+  ps.forEach(p=>{
+    const mo=/^\(?([A-Da-d])[\)\.\-:]\s*(.+)$/.exec(p.tx),mr=/^(respuesta(?:\s+correcta)?|correcta|answer|clave)\s*[:\-]?\s*\(?([A-Da-d])\b/i.exec(p.tx);
+    if(mr&&q){q.c=LETRAS.indexOf(mr[2].toUpperCase());return;}
+    if(mo&&q){const i=LETRAS.indexOf(mo[1].toUpperCase());let t=mo[2].trim();
+      if(/\*\s*$/.test(t)||/\(\s*correcta\s*\)\s*$/i.test(t)){q.c=i;t=t.replace(/\s*(\*|\(\s*correcta\s*\))\s*$/i,'');}
+      else if(p.neg&&!q.hayNeg){q.c=i;q.hayNeg=true;}
+      q.o[i]=t;return;}
+    if(q&&q.o.some(x=>x)){cierra();}
+    const t=p.tx.replace(/^\s*(pregunta\s*)?\d+\s*[\.\)\-:]\s*/i,'').replace(/^pregunta\s*[:\-]\s*/i,'');
+    if(!q)q={t,o:[],c:-1};else q.t+=' '+t;
+  });
+  cierra();return{qs,prob};
+}
+async function leePreguntas(f){
+  const nom=f.name.toLowerCase();
+  if(/\.(doc|xls|ppt)$/.test(nom))throw new Error('Ese formato es viejo. Ábrelo y guárdalo como .docx o .xlsx.');
+  if(nom.endsWith('.csv')||nom.endsWith('.txt')){const b=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(b);if(t.includes('�'))t=new TextDecoder('windows-1252').decode(b);return filasAPreguntas(csvFilas(t));}
+  const z=await zipLee(await f.arrayBuffer());
+  if(nom.endsWith('.xlsx'))return filasAPreguntas(xlsxFilas(z));
+  if(nom.endsWith('.docx')){if(!z['word/document.xml'])throw new Error('docx');return docxPreguntas(z);}
+  throw new Error('Usa un archivo .xlsx, .docx o .csv');
+}
+let _imp=null;
+async function importaPreg(inp){
+  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  try{
+    const r=await leePreguntas(f);
+    if(!r.qs.length){modal('<h2>📥 No encontré preguntas</h2><p>'+(r.prob.length?esc(r.prob.slice(0,4).join(' · ')):'Revisa que el archivo tenga el formato de la plantilla.')+'</p><div class="fila" style="margin-top:14px"><button class="btn amarillo" onclick="cierraModal();plantilla()">📄 Bajar plantilla</button><button class="btn" onclick="cierraModal()">Cerrar</button></div>');return;}
+    _imp={nombre:f.name.replace(/\.[^.]+$/,''),qs:r.qs};
+    modal('<h2>📥 Encontré '+r.qs.length+' pregunta'+(r.qs.length===1?'':'s')+'</h2><p>Revisa que se vean bien. Luego podrás editarlas.</p><div style="max-height:260px;overflow:auto;border:2px solid var(--tinta);border-radius:12px;padding:8px 12px;margin:8px 0">'+
+      r.qs.slice(0,50).map((q,i)=>'<p style="margin:6px 0"><b>'+(i+1)+'. '+esc(q.t)+'</b><br><small>Correcta: '+LETRAS[q.c]+') '+esc(q.o[q.c])+'</small></p>').join('')+'</div>'+
+      (r.prob.length?'<p class="nota" style="color:#B3234F"><b>'+r.prob.length+' no se pudieron leer:</b> '+esc(r.prob.slice(0,3).join(' · '))+(r.prob.length>3?'…':'')+'</p>':'')+
+      '<div class="fila" style="margin-top:12px"><button class="btn amarillo" onclick="confirmaImp()">✅ Crear juego</button><button class="btn" onclick="cierraModal()">Cancelar</button></div>');
+  }catch(e){modal('<h2>😕 No pude leer el archivo</h2><p>'+esc(e.message&&e.message.length>8?e.message:'Verifica que sea un .docx, .xlsx o .csv sin contraseña.')+'</p><div class="fila" style="margin-top:14px"><button class="btn" onclick="cierraModal()">Cerrar</button></div>');}
+}
+function confirmaImp(){if(!_imp)return;const s={id:uid(),name:_imp.nombre,qs:_imp.qs};D.sets.push(s);guardar();_imp=null;cierraModal();aviso('Listo: '+s.qs.length+' preguntas importadas 🎉');ir('preguntas',{set:s.id});}
+function plantilla(){const q=x=>'"'+x+'"';const t='﻿'+['Pregunta,A,B,C,D,Correcta','¿Cuál es la capital de México?,Guadalajara,Ciudad de México,Monterrey,Puebla,B','¿Cuánto es 7 x 8?,54,56,58,64,B'].join('\r\n');bajar('plantilla-preguntas-QuizQR.csv',t,'text/csv');}
 function nuevoSet(){const s={id:uid(),name:'Mi primer juego',qs:[{t:'',o:['','','',''],c:0}]};if(D.sets.length)s.name='Juego '+(D.sets.length+1);D.sets.push(s);guardar();ir('preguntas',{set:s.id});}
 function vEditorSet(s){
   const q=s.qs.map((p,i)=>'<div class="sticker preg"><span class="n">Pregunta '+(i+1)+'</span>'+

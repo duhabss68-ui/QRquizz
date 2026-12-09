@@ -12,6 +12,9 @@ Parte de **Docente Digital**.
 ## Celular como cámara (solo en línea)
 En la versión de GitHub Pages, durante el juego pulsa «📱 Celular como cámara», escanea el código con el celular y apóyalo al frente del salón. El celular lee las tarjetas y manda las respuestas a la laptop (conexión directa vía PeerJS; necesita internet en ambos). La versión sin internet usa la cámara de la laptop.
 
+## Importar preguntas
+En «Preguntas» → «Importar de Word o Excel» (.docx, .xlsx, .csv; funciona sin internet). Excel: columnas Pregunta, A, B, C, D, Correcta. Word: pregunta, líneas A) B) C) D) y «Respuesta: B» (o la correcta en negritas o con *). Hay botón para bajar la plantilla.
+
 ## Publicar la versión en línea
 1. Crea un repositorio `QuizQR` en GitHub y sube esta carpeta.
 2. Settings → Pages → Source: `Deploy from a branch` → Branch `main`, carpeta `/docs`.
