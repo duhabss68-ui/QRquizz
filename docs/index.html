@@ -201,6 +201,10 @@ body[data-tema=fiesta]{--tinta:#2A1B3D;--amarillo:#FFB703;--cian:#00A6A6;--cian-
 body[data-tema=navidad]{--tinta:#14304B;--amarillo:#F9C846;--cian:#2A9FD0;--cian-c:#A8DDF2;--cian-f:#E3F5FC;--rosa:#D32F2F;--rosa-c:#F6A9A9;--rosa-f:#FDE3E3;--menta:#3DAA5C;--menta-c:#B0E2BB;--menta-f:#E1F4E5;--naranja:#E67E22;--naranja-f:#FDE8D3;--crema:#FFF3C4;--hielo:#F2F8FF;--punto:#D3E4F5;--niebla:#D3E1EE;--papel:#FFFFFF;--fila:#EAF3FB}
 body[data-tema=muertos]{--tinta:#20103A;--amarillo:#FF9F1C;--cian:#8E44AD;--cian-c:#D5B8EA;--cian-f:#F0E4F8;--rosa:#E4007C;--rosa-c:#FFA3CF;--rosa-f:#FFE0EF;--menta:#3DA35D;--menta-c:#B1E3BF;--menta-f:#E0F4E6;--naranja:#F4511E;--naranja-f:#FFE3D6;--crema:#FFE9BF;--hielo:#FFF1DD;--punto:#EFCFA2;--niebla:#E6D0B0;--papel:#FFF9EE;--fila:#FBEBD2}
 body[data-tema=patrio]{--tinta:#13322B;--amarillo:#F2C230;--cian:#0B7F55;--cian-c:#9FDCC3;--cian-f:#DDF4EA;--rosa:#CE1126;--rosa-c:#F5A3AB;--rosa-f:#FDE2E5;--menta:#6DB33F;--menta-c:#C2E6A6;--menta-f:#E7F6DC;--naranja:#E8731A;--naranja-f:#FFE6D2;--crema:#FFF1BF;--hielo:#FBF7EC;--punto:#E6DCC0;--niebla:#DDD6C2;--papel:#FFFFFF;--fila:#F4EFDF}
+body[data-tema=normal]{--tinta:#1B2A4A;--amarillo:#FFD23F;--cian:#1FB2EE;--cian-c:#8FDCFB;--cian-f:#D9F4FF;--rosa:#F04E7E;--rosa-c:#FFB3C8;--rosa-f:#FFE0EA;--menta:#22C29A;--menta-c:#9DEBD3;--menta-f:#D9F7EE;--naranja:#FF8A3D;--naranja-f:#FFE8D6;--crema:#FFF3C4;--hielo:#F3F9FF;--punto:#D9E8F6;--niebla:#D9E6F2;--papel:#FFFFFF;--fila:#EEF6FD}
+body[data-tema=sanvalentin]{--tinta:#4A1230;--amarillo:#FFC857;--cian:#FF6F9C;--cian-c:#FFC1D6;--cian-f:#FFE6EE;--rosa:#D81B60;--rosa-c:#F6A0BE;--rosa-f:#FCE0EA;--menta:#3DAA6B;--menta-c:#B3E4C6;--menta-f:#E0F5E8;--naranja:#F2623A;--naranja-f:#FFE3D8;--crema:#FFE9EF;--hielo:#FFF3F6;--punto:#F7CBD8;--niebla:#EBCAD5;--papel:#FFFAFB;--fila:#FBE9EF}
+body[data-tema=primavera]{--tinta:#1F3D2B;--amarillo:#FFD93D;--cian:#4FB3E8;--cian-c:#B5E2F7;--cian-f:#E3F4FC;--rosa:#F0679E;--rosa-c:#FAB8D3;--rosa-f:#FFE3EF;--menta:#4CAF50;--menta-c:#B9E6B5;--menta-f:#E4F6E2;--naranja:#FF9A3C;--naranja-f:#FFE8D2;--crema:#FFF6C9;--hielo:#F6FBEF;--punto:#DDEBC8;--niebla:#D8E6CC;--papel:#FFFFFF;--fila:#EDF6E2}
+body[data-tema=verano]{--tinta:#0B3552;--amarillo:#FFC914;--cian:#11B5E4;--cian-c:#9BE0F5;--cian-f:#DBF4FC;--rosa:#FF5D73;--rosa-c:#FFB1BC;--rosa-f:#FFE1E5;--menta:#12B886;--menta-c:#9BE8CF;--menta-f:#D9F7EE;--naranja:#FF8A1F;--naranja-f:#FFE6CC;--crema:#FFF0B8;--hielo:#FFF9E5;--punto:#F7E3A3;--niebla:#EAD9A6;--papel:#FFFDF4;--fila:#FFF2CC}
 body{background:var(--hielo) radial-gradient(var(--punto) 1.4px,transparent 1.5px) 0 0/24px 24px}
 h1,h2,h3{font-weight:400;letter-spacing:.01em}
 h1{font-size:clamp(34px,5.4vw,58px);line-height:1}
@@ -261,6 +265,11 @@ tr:nth-child(even) td{background:var(--fila)}
 @media (prefers-reduced-motion:reduce){.ptc{display:none}}
 @media (max-width:560px){.top .in{gap:6px}.logo{font-size:22px}}
 @media print{.picado,.ptc,.top{display:none!important}}
+
+/* tema Normal: sin papel picado ni marcos de lotería */
+body[data-tema=normal] .picado,body[data-tema=normal] .picado svg{height:10px}
+body[data-tema=normal] .wrap{padding-top:20px}
+body[data-tema=normal] .sticker,body[data-tema=normal] .card.sticker{border-radius:22px;box-shadow:0 6px 0 var(--tinta)}
 
 </style>
 </head>
@@ -14034,15 +14043,23 @@ function escanearAruco(imd){
 
 /* ===== temas de temporada ===== */
 const TEMAS={
+  normal:{n:'Normal (sin temporada)',e:'⭐',liso:1,pic:['--cian','--rosa','--amarillo','--menta'],part:[],tit:['¡Aprende ','jugando','!'],etq:'Preguntas con tarjetas',sub:'¡Vamos a jugar!'},
   fiesta:{n:'Fiesta mexicana',e:'🎉',pic:['--rosa','--amarillo','--cian','--menta','--naranja'],part:[],tit:['¡Tu salón se vuelve una ','lotería','!'],etq:'Preguntas con tarjetas',sub:'¡Échale ganas!'},
-  navidad:{n:'Navidad',e:'🎄',pic:['--rosa','--menta','--amarillo','--cian'],part:['❄️','✨','❄️','⭐'],tit:['¡Una ','posada','de preguntas!'],etq:'Edición navideña',sub:'¡Feliz Navidad!'},
+  sanvalentin:{n:'San Valentín',e:'💝',pic:['--rosa','--cian','--rosa-c','--rosa','--cian','--rosa-c'],part:['💕','❤️','🌹','💗'],tit:['¡Aprender con ','cariño','!'],etq:'Edición San Valentín',sub:'¡Con mucho amor por aprender!'},
+  primavera:{n:'Primavera',e:'🌸',pic:['--rosa','--amarillo','--menta','--cian','--rosa-c','--menta'],part:['🌸','🌼','🦋','🌷'],tit:['¡A ','florecer','con preguntas!'],etq:'Edición primavera',sub:'¡Que florezca el saber!'},
+  verano:{n:'Verano',e:'☀️',pic:['--cian','--amarillo','--naranja','--rosa','--cian','--amarillo'],part:['☀️','🌴','🍉','🏖️'],tit:['¡Quiz de ','verano','!'],etq:'Edición verano',sub:'¡A darle con todo!'},
+  patrio:{n:'Fiestas patrias',e:'🇲🇽',pic:['--cian','--papel','--rosa','--cian','--papel','--rosa'],part:['🎉','⭐','🎊'],tit:['¡Viva el ','saber','!'],etq:'Edición Fiestas patrias',sub:'¡Viva México!'},
   muertos:{n:'Día de Muertos',e:'💀',pic:['--amarillo','--cian','--rosa','--naranja','--menta'],part:['🌼','🌼','🕯️','🌼'],tit:['¡El quiz de las ','calaveritas','!'],etq:'Edición Día de Muertos',sub:'¡Que no se les muera el saber!'},
-  patrio:{n:'Fiestas patrias',e:'🇲🇽',pic:['--cian','--papel','--rosa','--cian','--papel','--rosa'],part:['🎉','⭐','🎊'],tit:['¡Viva el ','saber','!'],etq:'Edición Fiestas patrias',sub:'¡Viva México!'}
+  navidad:{n:'Navidad',e:'🎄',pic:['--rosa','--menta','--amarillo','--cian'],part:['❄️','✨','❄️','⭐'],tit:['¡Una ','posada','de preguntas!'],etq:'Edición navideña',sub:'¡Feliz Navidad!'}
 };
-function temaAuto(){const m=new Date().getMonth();return m===8?'patrio':(m===9||m===10)?'muertos':m===11?'navidad':'fiesta';}
+/* auto: feb San Valentín · 1 mar–20 jun primavera · 21 jun–31 ago verano · sep patrias · oct-nov muertos · dic navidad · ene normal */
+function temaAuto(){const d=new Date(),m=d.getMonth(),dia=d.getDate();
+  if(m===1)return'sanvalentin';if(m===2||m===3||m===4||(m===5&&dia<=20))return'primavera';if((m===5&&dia>=21)||m===6||m===7)return'verano';
+  if(m===8)return'patrio';if(m===9||m===10)return'muertos';if(m===11)return'navidad';return'normal';}
 function temaActual(){const t=D.opts&&D.opts.tema;return TEMAS[t]?t:temaAuto();}
 function picadoSVG(){
   const T=TEMAS[temaActual()],c=T.pic.slice(0,6);let flags='';
+  if(T.liso){const id='pk'+Math.random().toString(36).slice(2,7);return '<svg aria-hidden="true"><defs><pattern id="'+id+'" width="'+(c.length*50)+'" height="10" patternUnits="userSpaceOnUse">'+c.map((v,i)=>'<rect x="'+i*50+'" width="50" height="10" style="fill:var('+v+')"/>').join('')+'</pattern></defs><rect width="100%" height="10" fill="url(#'+id+')"/></svg>';}
   c.forEach((v,i)=>{const x=i*60;
     flags+='<g transform="translate('+x+' 0)"><path d="M4 3 H56 V34 L48 41 L40 34 L30 41 L20 34 L12 41 L4 34Z" style="fill:var('+v+')" stroke="var(--tinta)" stroke-width="1.6" stroke-linejoin="round"/>'+
     '<circle cx="30" cy="15" r="5" style="fill:var(--papel)"/><path d="M30 22 l4 5 l-4 5 l-4 -5z" style="fill:var(--papel)"/><circle cx="14" cy="12" r="2.2" style="fill:var(--papel)"/><circle cx="46" cy="12" r="2.2" style="fill:var(--papel)"/><circle cx="14" cy="26" r="2.2" style="fill:var(--papel)"/><circle cx="46" cy="26" r="2.2" style="fill:var(--papel)"/></g>';});
@@ -14071,21 +14088,29 @@ const EMB=[
 /* ===== mascota Qubi e ilustraciones ===== */
 function accesorio(t){
   const k='stroke="#20103A" stroke-width="3" stroke-linejoin="round"';
-  if(t==='navidad')return '<g '+k+'><path d="M24 22 Q30 -10 62 -6 Q80 -4 84 10 Q70 6 62 16 Q48 24 24 22Z" fill="#D32F2F"/><rect x="14" y="16" width="78" height="12" rx="6" fill="#fff"/><circle cx="84" cy="9" r="8" fill="#fff"/></g>';
-  if(t==='muertos'){let f='';[[20,20],[35,12],[50,9],[65,12],[80,20]].forEach(p=>{f+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="9" fill="#FF9F1C" '+k+'/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.4" fill="#FFE08A"/>';});return '<g>'+f+'</g>';}
+  if(t==='normal')return '';
+  if(t==='navidad')return '<g '+k+'><path d="M26 28 Q30 -6 62 -2 Q80 0 82 14 Q70 10 62 20 Q48 28 26 28Z" fill="#D32F2F"/><rect x="18" y="22" width="68" height="12" rx="6" fill="#fff"/><circle cx="82" cy="13" r="8" fill="#fff"/></g>';
+  if(t==='muertos'||t==='primavera'){const pal=t==='muertos'?['#FF9F1C','#FF9F1C','#FF9F1C','#FF9F1C','#FF9F1C']:['#FF8FB8','#FFE066','#fff','#FFE066','#FF8FB8'],ctr=t==='muertos'?'#FFE08A':'#F57C00';let f='';
+    [[24,28],[37,19],[50,15],[63,19],[76,28]].forEach((q,i)=>{if(t==='primavera'&&i%2===0)f+='<ellipse cx="'+(q[0]+(i<2?-6:6))+'" cy="'+(q[1]+2)+'" rx="7" ry="3.5" fill="#4CAF50" '+k+'/>';f+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="8" fill="'+pal[i]+'" '+k+'/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="'+ctr+'"/>';});return '<g>'+f+'</g>';}
+  if(t==='sanvalentin')return '<g '+k+'><path d="M50 26 C26 8 38 -14 50 0 C62 -14 74 8 50 26Z" fill="#E91E63"/><path d="M42 6 q3-5 7-2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><path d="M78 20 C70 13 74 6 78 11 C82 6 86 13 78 20Z" fill="#FF6F9C" stroke="#20103A" stroke-width="2"/>';
+  if(t==='verano')return '<g '+k+'><rect x="22" y="43" width="26" height="19" rx="8" fill="#20103A"/><rect x="52" y="43" width="26" height="19" rx="8" fill="#20103A"/><path d="M48 50 H52" fill="none"/></g><path d="M27 47 l7 0 M57 47 l7 0" stroke="#7FD6FF" stroke-width="3" stroke-linecap="round"/><g '+k+'><circle cx="84" cy="14" r="10" fill="#FFC914"/></g><g stroke="#FFC914" stroke-width="3" stroke-linecap="round"><path d="M84 -2v-4M97 14h4M72 2l-3-3M96 2l3-3"/></g>';
   const col=t==='patrio'?['#fff','#0B7F55','#CE1126']:['#FFB703','#FFB703','#E4007C'];
-  return '<g '+k+'><ellipse cx="50" cy="19" rx="44" ry="8" fill="'+col[0]+'"/><path d="M30 17 Q32 -12 50 -12 Q68 -12 70 17Z" fill="'+col[1]+'"/><path d="M30.5 11 Q50 19 69.5 11 L70 17 Q50 24 30 17Z" fill="'+col[2]+'"/></g>';
+  return '<g '+k+'><ellipse cx="50" cy="26" rx="44" ry="8" fill="'+col[0]+'"/><path d="M30 24 Q32 -5 50 -5 Q68 -5 70 24Z" fill="'+col[1]+'"/><path d="M30.5 18 Q50 26 69.5 18 L70 24 Q50 31 30 24Z" fill="'+col[2]+'"/></g>';
 }
 function qubi(cara,tam){
   cara=cara||'feliz';tam=tam||96;
-  const boca=cara==='wow'?'<ellipse cx="50" cy="67" rx="7" ry="9" fill="#20103A"/>':cara==='ups'?'<path d="M37 71 q4-6 8 0 t8 0 t8 0" fill="none" stroke="#20103A" stroke-width="3.5" stroke-linecap="round"/>':'<path d="M38 62 q12 14 24 0z" fill="#fff" stroke="#20103A" stroke-width="3.5" stroke-linejoin="round"/>';
-  const cejas=cara==='ups'?'<path d="M31 41 l12 4M69 41 l-12 4" stroke="#20103A" stroke-width="3.5" stroke-linecap="round"/>':'';
-  const ojoR=cara==='wow'?9:7;
-  return '<svg viewBox="0 -16 100 116" width="'+tam+'" height="'+Math.round(tam*1.16)+'" aria-hidden="true">'+
-  '<rect x="12" y="16" width="76" height="76" rx="16" style="fill:var(--cian)" stroke="#20103A" stroke-width="4"/>'+
-  '<g style="fill:var(--cian-c)" stroke="#20103A" stroke-width="2.5"><rect x="20" y="30" width="12" height="12" rx="3"/><rect x="68" y="30" width="12" height="12" rx="3"/><rect x="20" y="72" width="12" height="12" rx="3"/></g>'+
-  '<circle cx="38" cy="52" r="'+ojoR+'" fill="#fff" stroke="#20103A" stroke-width="3"/><circle cx="62" cy="52" r="'+ojoR+'" fill="#fff" stroke="#20103A" stroke-width="3"/><circle cx="39" cy="53" r="3.6" fill="#20103A"/><circle cx="63" cy="53" r="3.6" fill="#20103A"/>'+cejas+
-  '<circle cx="27" cy="64" r="5" style="fill:var(--rosa-c)"/><circle cx="73" cy="64" r="5" style="fill:var(--rosa-c)"/>'+boca+accesorio(temaActual())+'</svg>';
+  const boca=cara==='wow'?'<ellipse cx="50" cy="68" rx="7" ry="9" fill="#20103A"/>':cara==='ups'?'<path d="M38 72 q4-6 8 0 t8 0 t8 0" fill="none" stroke="#20103A" stroke-width="3.5" stroke-linecap="round"/>':'<path d="M38 62 q12 14 24 0z" fill="#fff" stroke="#20103A" stroke-width="3.5" stroke-linejoin="round"/>';
+  const cejas=cara==='ups'?'<path d="M30 40 l12 4M70 40 l-12 4" stroke="#20103A" stroke-width="3.5" stroke-linecap="round"/>':'';
+  const ojoR=cara==='wow'?9:7,sw=cara==='wow'?'M10 58 Q-2 40 6 34':'M10 60 Q0 62 2 72';
+  return '<svg viewBox="-6 -16 112 120" width="'+tam+'" height="'+Math.round(tam*1.07)+'" aria-hidden="true">'+
+  '<ellipse cx="36" cy="93" rx="13" ry="7" style="fill:var(--cian)" stroke="#20103A" stroke-width="3.5"/><ellipse cx="64" cy="93" rx="13" ry="7" style="fill:var(--cian)" stroke="#20103A" stroke-width="3.5"/>'+
+  '<path d="'+sw+'" fill="none" stroke="#20103A" stroke-width="9" stroke-linecap="round"/><path d="'+sw+'" fill="none" style="stroke:var(--cian)" stroke-width="4" stroke-linecap="round"/>'+
+  '<path d="M90 60 Q100 62 98 72" fill="none" stroke="#20103A" stroke-width="9" stroke-linecap="round"/><path d="M90 60 Q100 62 98 72" fill="none" style="stroke:var(--cian)" stroke-width="4" stroke-linecap="round"/>'+
+  '<path d="M50 14 C84 14 94 38 94 58 C94 82 74 94 50 94 C26 94 6 82 6 58 C6 38 16 14 50 14Z" style="fill:var(--cian)" stroke="#20103A" stroke-width="4"/>'+
+  '<path d="M22 34 Q30 22 42 21" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>'+
+  '<g style="fill:var(--cian-c)" stroke="#20103A" stroke-width="2"><rect x="38" y="79" width="7" height="7" rx="2"/><rect x="55" y="79" width="7" height="7" rx="2"/><rect x="46.5" y="84" width="7" height="5" rx="2"/></g>'+
+  '<circle cx="36" cy="52" r="'+ojoR+'" fill="#fff" stroke="#20103A" stroke-width="3"/><circle cx="64" cy="52" r="'+ojoR+'" fill="#fff" stroke="#20103A" stroke-width="3"/><circle cx="37" cy="53" r="3.6" fill="#20103A"/><circle cx="65" cy="53" r="3.6" fill="#20103A"/>'+cejas+
+  '<circle cx="22" cy="65" r="5" style="fill:var(--rosa-c)"/><circle cx="78" cy="65" r="5" style="fill:var(--rosa-c)"/>'+boca+accesorio(temaActual())+'</svg>';
 }
 const ILL={
   preguntas:'<svg viewBox="0 0 120 110" width="130"><rect x="22" y="10" width="76" height="92" rx="10" fill="#fff" stroke="#1B2A4A" stroke-width="4"/><g stroke="#1B2A4A" stroke-width="3.5" stroke-linecap="round"><path d="M36 76h48M36 90h30"/></g><circle cx="60" cy="42" r="22" fill="#FFD23F" stroke="#1B2A4A" stroke-width="4"/><text x="60" y="55" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="36" fill="#1B2A4A">?</text></svg>',
