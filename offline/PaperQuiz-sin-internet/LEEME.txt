@@ -1,4 +1,4 @@
-QuizQR - preguntas con tarjetas QR (funciona sin internet)
+PaperQuiz - preguntas con tarjetas QR (funciona sin internet)
 
 Uso rapido:
 1. Abre index.html en Chrome o Edge.

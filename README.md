@@ -1,4 +1,4 @@
-# QuizQR 🇲🇽
+# PaperQuiz 🇲🇽
 
 Juego de preguntas con tarjetas QR (estilo Plickers) para clase. Sin internet, sin celulares de alumnos: la cámara de la laptop lee todas las tarjetas a la vez.
 Parte de **Docente Digital**.
@@ -6,8 +6,8 @@ Parte de **Docente Digital**.
 ## Dos versiones, un solo código
 | Versión | Dónde | Para qué |
 |---|---|---|
-| **Sin internet** | `offline/QuizQR-sin-internet/` (o el .zip) | Copiar a una USB/laptop y abrir `index.html`. Funciona en lugares remotos. |
-| **En línea (GitHub Pages)** | carpeta `docs/` publicada en `https://<usuario>.github.io/QuizQR/` | Abrir desde cualquier laptop con internet e **instalar como app (PWA)**; después también funciona sin internet. |
+| **Sin internet** | `offline/PaperQuiz-sin-internet/` (o el .zip) | Copiar a una USB/laptop y abrir `index.html`. Funciona en lugares remotos. |
+| **En línea (GitHub Pages)** | carpeta `docs/` publicada en `https://<usuario>.github.io/PaperQuiz/` | Abrir desde cualquier laptop con internet e **instalar como app (PWA)**; después también funciona sin internet. |
 
 ## Celular como cámara (solo en línea)
 En la versión de GitHub Pages, durante el juego pulsa «📱 Celular como cámara», escanea el código con el celular y apóyalo al frente del salón. El celular lee las tarjetas y manda las respuestas a la laptop (conexión directa vía PeerJS; necesita internet en ambos). La versión sin internet usa la cámara de la laptop.
@@ -16,7 +16,7 @@ En la versión de GitHub Pages, durante el juego pulsa «📱 Celular como cáma
 En «Preguntas» → «Importar de Word o Excel» (.docx, .xlsx, .csv; funciona sin internet). Excel: columnas Pregunta, A, B, C, D, Correcta. Word: pregunta, líneas A) B) C) D) y «Respuesta: B» (o la correcta en negritas o con *). Hay botón para bajar la plantilla.
 
 ## Publicar la versión en línea
-1. Crea un repositorio `QuizQR` en GitHub y sube esta carpeta.
+1. Crea un repositorio `PaperQuiz` en GitHub y sube esta carpeta.
 2. Settings → Pages → Source: `Deploy from a branch` → Branch `main`, carpeta `/docs`.
 3. Abre la dirección que te da GitHub y en Chrome/Edge usa «Instalar».
 

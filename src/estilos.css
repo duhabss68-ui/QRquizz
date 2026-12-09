@@ -180,3 +180,6 @@ footer{text-align:center;color:#4b5b7a;font-size:14px;padding:10px 0 30px}
 
 .carta.eq{border:1.2mm double #000}
 .pod .mi{font-size:13px;font-weight:600;line-height:1.1;font-family:var(--fX)}
+
+.logoimg{width:44px;height:44px;flex:none}
+@media (max-width:560px){.logoimg{width:34px;height:34px}}
