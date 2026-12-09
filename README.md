@@ -1,0 +1,22 @@
+# QuizQR 🇲🇽
+
+Juego de preguntas con tarjetas QR (estilo Plickers) para clase. Sin internet, sin celulares de alumnos: la cámara de la laptop lee todas las tarjetas a la vez.
+Parte de **Docente Digital**.
+
+## Dos versiones, un solo código
+| Versión | Dónde | Para qué |
+|---|---|---|
+| **Sin internet** | `offline/QuizQR-sin-internet/` (o el .zip) | Copiar a una USB/laptop y abrir `index.html`. Funciona en lugares remotos. |
+| **En línea (GitHub Pages)** | carpeta `docs/` publicada en `https://<usuario>.github.io/QuizQR/` | Abrir desde cualquier laptop con internet e **instalar como app (PWA)**; después también funciona sin internet. |
+
+## Publicar la versión en línea
+1. Crea un repositorio `QuizQR` en GitHub y sube esta carpeta.
+2. Settings → Pages → Source: `Deploy from a branch` → Branch `main`, carpeta `/docs`.
+3. Abre la dirección que te da GitHub y en Chrome/Edge usa «Instalar».
+
+## Modificar y reconstruir
+```
+npm install
+node build.js     # genera dist/ ; copia dist/* a docs/ y a offline/
+```
+Código en `src/` (app.js, estilos.css, tema.css, index.tpl.html). Pruebas en `pruebas/` (Playwright).

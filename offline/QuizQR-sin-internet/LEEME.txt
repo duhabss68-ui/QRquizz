@@ -1,0 +1,13 @@
+QuizQR - preguntas con tarjetas QR (funciona sin internet)
+
+Uso rapido:
+1. Abre index.html en Chrome o Edge.
+2. Preguntas -> crea tu juego (o prueba el ejemplo de la portada).
+3. Alumnos -> anota el grupo e imprime las tarjetas (una sola vez).
+4. Jugar -> proyecta, enciende la camara y listo. La letra que queda ARRIBA de la tarjeta es la respuesta.
+
+Para instalarla como app (PWA): subela una vez a un sitio https (por ejemplo Vercel o GitHub Pages),
+abrela y usa "Instalar" en la barra del navegador. Despues funciona sin internet.
+Los datos se guardan en el navegador de esa computadora. Respalda con Ayuda -> "Guardar copia".
+
+Hecho por el Prof. Nicolas Contreras Medina.

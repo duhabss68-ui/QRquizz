@@ -1,0 +1,21 @@
+const fs=require('fs');const r=f=>fs.readFileSync(f,'utf8');
+let t=r('src/index.tpl.html');
+const rep=(k,v)=>{t=t.split(k).join('\u0000'+k+'\u0000');const parts=t.split('\u0000'+k+'\u0000');t=parts.join(v);};
+const fuente=(fam,peso,f)=>"@font-face{font-family:'"+fam+"';font-weight:"+peso+";font-style:normal;font-display:swap;src:url(data:font/woff2;base64,"+fs.readFileSync(f).toString('base64')+") format('woff2')}\n";
+const FUENTES=fuente('Alfa Slab One',400,'node_modules/@fontsource/alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff2')+fuente('Nunito',400,'node_modules/@fontsource/nunito/files/nunito-latin-400-normal.woff2')+fuente('Nunito',800,'node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2');
+t=t.split('/*__CSS__*/').join(FUENTES+r('src/estilos.css')+'\n'+r('src/tema.css'));
+// reemplazo seguro (sin patrones $)
+const put=(k,v)=>{const i=t.indexOf(k);t=t.slice(0,i)+v+t.slice(i+k.length);};
+put('/*__JSQR__*/',r('node_modules/jsqr/dist/jsQR.js'));
+put('/*__QRGEN__*/',r('node_modules/qrcode-generator/dist/qrcode.js'));
+put('/*__ARUCO__*/',r('node_modules/js-aruco2/src/cv.js')+'\n'+r('node_modules/js-aruco2/src/aruco.js')+'\n'+r('node_modules/js-aruco2/src/dictionaries/aruco_4x4_1000.js'));
+put('/*__APP__*/',r('src/app.js'));
+fs.mkdirSync('dist',{recursive:true});
+fs.writeFileSync('dist/index.html',t);
+fs.writeFileSync('dist/manifest.webmanifest',JSON.stringify({name:'QuizQR — preguntas con tarjetas',short_name:'QuizQR',description:'Quiz para el salón con tarjetas QR. Funciona sin internet.',start_url:'./index.html',display:'standalone',background_color:'#F3F9FF',theme_color:'#1B2A4A',lang:'es-MX',icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}));
+fs.writeFileSync('dist/sw.js',`const C='quizqr-v1';const A=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).catch(()=>caches.match('index.html'))));});
+`);
+console.log('ok',(t.length/1024|0)+' KB');
