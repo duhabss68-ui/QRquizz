@@ -414,7 +414,7 @@ function empezar(){
 function armaJuego(){
   $('#game').innerHTML='<div class="picado"></div><div class="gtop"><button class="btn chico" onclick="salir()">✖ Salir</button><span class="prog" id="gprog"></span><div class="reloj" id="greloj" style="display:none">⏱ <span id="gsec"></span></div></div>'+
   '<div class="gmain"><div id="gizq"></div><div id="gder"><div class="sticker camcaja" id="gcam"><div class="vid" id="gvid"><video id="gv" playsinline muted></video><canvas id="gov"></canvas><div id="gcamtxt" style="position:relative;padding:12px"></div></div>'+
-  '<div class="fila" style="margin-top:10px;gap:8px"><button class="btn chico" id="bcam" onclick="camToggle()">📷 Encender cámara</button><button class="btn chico" onclick="verCam()" id="bver">🙈 Ocultar</button><select id="gsel" style="width:auto;min-height:40px;padding:4px 10px;font-size:14px;display:none" onchange="camStart(this.value)"></select></div></div>'+
+  '<div class="fila" style="margin-top:10px;gap:8px"><button class="btn chico" id="bcam" onclick="camToggle()">📷 Encender cámara</button><button class="btn chico" onclick="verCam()" id="bver">🙈 Ocultar</button><button class="btn chico" id="bcel" onclick="celAbrir()">📱 Celular como cámara</button><select id="gsel" style="width:auto;min-height:40px;padding:4px 10px;font-size:14px;display:none" onchange="camStart(this.value)"></select></div></div>'+
   '<div class="pills" id="gpills"></div></div></div><div class="gbar" id="gbar"></div>';
   pintaPills();document.querySelectorAll('#game .picado').forEach(e=>e.innerHTML=picadoSVG());
 }
@@ -624,9 +624,77 @@ function aplica(lect){
   });
 }
 
+
+/* ===== celular como cámara (necesita internet; usa PeerJS) ===== */
+const PEER_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+function cargaPeer(){return new Promise((ok,no)=>{if(window.Peer)return ok();const s=document.createElement('script');s.src=PEER_URL;s.onload=ok;s.onerror=()=>no(new Error('sin internet'));document.head.appendChild(s);});}
+let celPeer=null,celConn=null,celTmr=null;
+function celEstado(t,ok){const e=$('#celest');if(e){e.innerHTML=t;e.style.background=ok?'#D9F7EE':'#FFF3C4';}const b=$('#bcel');if(b)b.textContent=ok?'📱 Celular conectado':'📱 Celular como cámara';}
+async function celAbrir(){
+  if(!/^https?:/.test(location.protocol)){modal('<h2>📱 Celular como cámara</h2><p>Esta función necesita la <b>versión en línea</b> (la dirección de GitHub). Ábrela desde ahí en la laptop.</p><div class="fila" style="margin-top:14px"><button class="btn" onclick="cierraModal()">Entendido</button></div>');return;}
+  if(celConn&&celConn.open){modal('<h2>📱 Celular conectado</h2><p>El celular ya está mandando lo que ve. Pon el celular al frente del salón, apuntando a las tarjetas.</p><div class="fila" style="margin-top:14px"><button class="btn" onclick="cierraModal()">Listo</button><button class="btn sec" onclick="celCerrar();cierraModal()">Desconectar</button></div>');return;}
+  modal('<h2>📱 Celular como cámara</h2><p id="celest" style="padding:10px;border-radius:12px;background:#FFF3C4">Conectando…</p><div id="celqr" style="text-align:center"></div><div class="fila" style="margin-top:14px"><button class="btn" onclick="cierraModal()">Cerrar</button></div>');
+  try{await cargaPeer();}catch(e){celEstado('<b>No hay internet.</b> Esta función lo necesita; usa la cámara de la laptop.',false);return;}
+  try{celCerrar();
+    celPeer=new Peer();
+    celPeer.on('error',e=>celEstado('No pude conectar ('+(e.type||'error')+'). Revisa tu internet.',false));
+    celPeer.on('open',id=>{
+      const url=location.origin+location.pathname.replace(/[^/]*$/,'')+'?cam='+id;
+      const q=$('#celqr');if(q)q.innerHTML='<div style="display:inline-block;width:240px;max-width:100%">'+qrSvg(url)+'</div><p style="font-size:15px">1) Con la cámara del celular, escanea este código.<br>2) Abre el enlace y permite la cámara.<br>3) Apoya el celular al frente, mirando a las tarjetas.</p>';
+      celEstado('Esperando al celular…',false);});
+    celPeer.on('connection',c=>{
+      celConn=c;
+      c.on('open',()=>{celEstado('✅ <b>Celular conectado.</b> Ya puedes cerrar esta ventana.',true);celEnvia();clearInterval(celTmr);celTmr=setInterval(celEnvia,700);aviso('📱 Celular conectado');});
+      c.on('data',m=>{if(m&&m.t==='l'&&S&&S.fase==='abierta')try{aplica(S.cards==='qz'?m.l.map(r=>({...r,k:S.mode==='eq'?'E':'Q'})):m.l);}catch(e){console.error(e);}if(m&&m.t==='n')celN=m.n;});
+      c.on('close',()=>{celConn=null;clearInterval(celTmr);celEstado('Se desconectó el celular.',false);aviso('📱 Celular desconectado');});
+    });
+  }catch(e){celEstado('No pude iniciar la conexión.',false);}
+}
+let celN=0;
+function celEnvia(){if(celConn&&celConn.open)celConn.send({t:'cfg',cards:S?S.cards:'qr',ab:!!(S&&S.fase==='abierta')});}
+function celCerrar(){clearInterval(celTmr);try{celConn&&celConn.close();}catch(e){}try{celPeer&&celPeer.destroy();}catch(e){}celConn=null;celPeer=null;}
+/* lado del celular: la página se abre con ?cam=ID */
+async function modoCelular(id){
+  document.body.removeAttribute('data-tema');aplicaTema();
+  document.body.innerHTML='<div style="min-height:100vh;display:flex;flex-direction:column;gap:12px;padding:14px;background:#1B2A4A;color:#fff;font-family:Nunito,sans-serif">'+
+  '<div style="font:22px \'Alfa Slab One\',serif">📱 QuizQR · cámara</div><div id="cs" style="background:#FFF3C4;color:#1B2A4A;padding:10px 14px;border-radius:14px;font-weight:700">Conectando con la laptop…</div>'+
+  '<div style="position:relative"><video id="cv" playsinline muted autoplay style="width:100%;border-radius:16px;background:#000"></video></div><div id="cn" style="font-size:20px;font-weight:800;text-align:center"></div>'+
+  '<p style="font-size:14px;opacity:.8">Deja este celular apoyado al frente del salón, apuntando a las tarjetas. No lo cierres durante la clase.</p></div>';
+  const st=(t,ok)=>{const e=document.getElementById('cs');e.innerHTML=t;e.style.background=ok?'#D9F7EE':'#FFF3C4';};
+  let cards='qr',ab=false,conn=null,run=true;
+  try{await cargaPeer();}catch(e){st('Este celular necesita internet para conectarse.',false);return;}
+  try{
+    const vid=document.getElementById('cv');
+    const ms=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    vid.srcObject=ms;await vid.play();
+    try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}
+    const peer=new Peer();
+    peer.on('error',e=>st('No pude conectar ('+(e.type||'error')+'). Revisa que la laptop siga con la ventana abierta y vuelve a escanear el código.',false));
+    peer.on('open',()=>{conn=peer.connect(id,{reliable:false});
+      conn.on('open',()=>st('✅ Conectado con la laptop',true));
+      conn.on('data',m=>{if(m&&m.t==='cfg'){cards=m.cards;ab=m.ab;}});
+      conn.on('close',()=>st('Se perdió la conexión. Escanea el código otra vez.',false));});
+    const w=document.createElement('canvas');
+    while(run){
+      const t0=performance.now();
+      try{
+        if(conn&&conn.open&&vid.videoWidth){
+          const k=Math.min(1,1280/vid.videoWidth),W=Math.round(vid.videoWidth*k),H=Math.round(vid.videoHeight*k);
+          w.width=W;w.height=H;const cx=w.getContext('2d',{willReadFrequently:true});cx.drawImage(vid,0,0,W,H);
+          const imd=cx.getImageData(0,0,W,H),l=cards==='qz'?escanearAruco(imd):escanear(imd,performance.now()+900);
+          document.getElementById('cn').textContent=ab?l.length+' tarjetas leídas':'Esperando la pregunta…';
+          if(ab)conn.send({t:'l',l:l.map(r=>({k:r.k,n:r.n,letra:r.letra,dev:r.dev}))});
+        }
+      }catch(e){console.error(e);}
+      await new Promise(r=>setTimeout(r,Math.max(60,150-(performance.now()-t0))));
+    }
+  }catch(e){st('No pude abrir la cámara 😕 Permítela cuando el navegador pregunte.',false);}
+}
+
 /* ===== arranque ===== */
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>ir(b.dataset.t));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cierraModal();});
-aplicaTema();llenaTemas();pintar();
+const _cam=new URLSearchParams(location.search).get('cam');
+if(_cam){modoCelular(_cam);}else{aplicaTema();llenaTemas();pintar();}
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 window.__quizqr={escanear,qrSvg,parsear,ROT,get S(){return S;},D:()=>D,aplica,empezar,cerrar,siguiente};
