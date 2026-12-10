@@ -1,0 +1,122 @@
+/* ===== ESTILOS DE LA PANTALLA DE JUEGO (el logo y el nombre no cambian) ===== */
+#game[data-skin] .picado{display:none}
+#game[data-skin] .go .emb{display:none}
+
+/* ---------- 1) ORIGINAL: mesa de papeles recortados ---------- */
+#game[data-skin=papel]{--papel:#fff;
+  background:repeating-linear-gradient(0deg,rgba(120,90,40,.09) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(120,90,40,.09) 0 1px,transparent 1px 28px),color-mix(in srgb,var(--amarillo) 14%,#DFCDA9);font-family:"Nunito",sans-serif}
+#game[data-skin=papel] .gtop{background:transparent;border:0}
+#game[data-skin=papel] .gtop .prog{font-family:"Caveat Brush",cursive;font-weight:400;font-size:34px;background:#fff;padding:2px 18px;border-radius:3px;transform:rotate(-1.5deg);box-shadow:0 4px 8px rgba(60,40,10,.25)}
+#game[data-skin=papel] .reloj{font-family:"Caveat Brush",cursive;font-weight:400;border:3px dashed var(--tinta);border-radius:50%;background:var(--amarillo);box-shadow:0 4px 8px rgba(60,40,10,.25);min-width:96px;height:96px;padding:0;font-size:38px;transform:rotate(6deg)}
+#game[data-skin=papel] .reloj.poco{background:var(--rosa-c);color:#fff}
+#game[data-skin=papel] .sticker{background:#fff;border:0;border-radius:3px;box-shadow:0 10px 18px rgba(60,40,10,.28)}
+#game[data-skin=papel] .gq{font-family:"Caveat Brush",cursive;font-weight:400;font-size:clamp(30px,4.2vw,54px);line-height:1.05;transform:rotate(-.6deg);position:relative;padding:30px 30px 24px;background:#fff repeating-linear-gradient(transparent 0 38px,rgba(80,140,220,.18) 38px 39px)}
+#game[data-skin=papel] .gq::before{content:"";position:absolute;top:-14px;left:50%;width:120px;height:30px;margin-left:-60px;background:rgba(255,214,90,.8);transform:rotate(-3deg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+#game[data-skin=papel] .gq .letra{background:var(--rosa-c);border:3px dashed var(--tinta);font-family:"Caveat Brush",cursive;font-weight:400;color:var(--tinta)}
+#game[data-skin=papel] .go{border:0;border-radius:3px;box-shadow:0 8px 14px rgba(60,40,10,.28);font-family:"Caveat Brush",cursive;font-weight:400;font-size:clamp(26px,3.2vw,40px);padding:16px 22px;min-height:96px}
+#game[data-skin=papel] .go.A{transform:rotate(-1.2deg)} #game[data-skin=papel] .go.B{transform:rotate(1deg)} #game[data-skin=papel] .go.C{transform:rotate(.7deg)} #game[data-skin=papel] .go.D{transform:rotate(-.8deg)}
+#game[data-skin=papel] .go .letra{background:transparent;border:3px dashed var(--tinta);border-radius:50%;width:60px;height:60px;font-family:"Caveat Brush",cursive;font-weight:400;font-size:38px;transform:rotate(-8deg)}
+#game[data-skin=papel] .go .cuenta{border:3px dashed var(--tinta);border-radius:50%;background:transparent;font-family:"Caveat Brush",cursive;font-weight:400}
+#game[data-skin=papel] .go.bien{background:var(--menta);transform:rotate(0) scale(1.03)}
+#game[data-skin=papel] .camcaja{padding:12px 12px 14px;transform:rotate(.6deg)}
+#game[data-skin=papel] .camcaja .vid{border-radius:2px}
+#game[data-skin=papel] .gbar{background:color-mix(in srgb,var(--amarillo) 22%,#C4B085);border:0;box-shadow:0 -6px 12px rgba(60,40,10,.18)}
+#game[data-skin=papel] .btn{border:2px solid var(--tinta);border-radius:6px;box-shadow:0 4px 0 var(--tinta);font-family:"Nunito",sans-serif;font-weight:400;font-size:21px}
+#game[data-skin=papel] .btn.amarillo{background:var(--amarillo)}
+#game[data-skin=papel] .alu{border-radius:3px;border:0;box-shadow:0 2px 5px rgba(60,40,10,.25);font-family:"Nunito",sans-serif;font-weight:400;font-size:16px}
+#game[data-skin=papel] .contador{border-radius:3px;border:0;background:#fff;box-shadow:0 3px 6px rgba(60,40,10,.25);font-family:"Caveat Brush",cursive;font-weight:400;font-size:26px}
+#game[data-skin=papel] .rw .pos{border-radius:50%;background:var(--tinta);font-family:"Caveat Brush",cursive;font-weight:400}
+#game[data-skin=papel] .rw .rn,#game[data-skin=papel] .rw .rp,#game[data-skin=papel] .rw .rm{font-family:"Caveat Brush",cursive;font-weight:400}
+#game[data-skin=papel] .rw .pista{border:0;border-radius:3px;background:#fff;box-shadow:inset 0 1px 3px rgba(60,40,10,.3)}
+#game[data-skin=papel] .rw .bar{border-radius:3px;background:var(--cian-c)}
+#game[data-skin=papel] .pod{border:0;border-radius:3px 3px 0 0;box-shadow:0 8px 14px rgba(60,40,10,.28);font-family:"Caveat Brush",cursive;font-weight:400}
+#game[data-skin=papel] .pod .nm{font-size:26px}
+
+/* ---------- 2) SERIA: editorial, sobria ---------- */
+#game[data-skin=seria]{--papel:#fff;--punto:transparent;--cian-c:#fff;--rosa-c:#fff;
+  background:color-mix(in srgb,var(--tinta) 5%,#fff);font-family:Inter,"Nunito",sans-serif}
+#game[data-skin=seria] .gtop{background:var(--tinta);border:0;color:#fff;padding:12px 24px}
+#game[data-skin=seria] .gtop .prog{font-family:Inter,sans-serif;font-weight:700;font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--tinta) 25%,#fff)}
+#game[data-skin=seria] .gtop .btn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);box-shadow:none}
+#game[data-skin=seria] .reloj{font-family:Inter,sans-serif;font-weight:700;font-size:26px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;box-shadow:none;min-width:96px}
+#game[data-skin=seria] .reloj.poco{background:var(--rosa);border-color:var(--rosa)}
+#game[data-skin=seria] .sticker{background:#fff;border:1px solid color-mix(in srgb,var(--tinta) 18%,#fff);border-radius:10px;box-shadow:0 1px 2px color-mix(in srgb,var(--tinta) 10%,transparent)}
+#game[data-skin=seria] .gq{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(26px,3.3vw,42px);line-height:1.22;border-left:6px solid var(--tinta);padding:26px 30px;border-radius:4px 10px 10px 4px}
+#game[data-skin=seria] .gq .letra{background:var(--tinta);color:#fff;border-radius:8px;font-family:Inter,sans-serif;font-weight:700;width:52px!important;height:52px!important;font-size:26px!important}
+#game[data-skin=seria] .go{background:#fff!important;border:1px solid color-mix(in srgb,var(--tinta) 18%,#fff);border-radius:10px;box-shadow:0 1px 2px color-mix(in srgb,var(--tinta) 8%,transparent);font-family:Inter,sans-serif;font-weight:500;font-size:clamp(18px,2.1vw,26px);min-height:84px;padding:14px 20px}
+#game[data-skin=seria] .go .letra{background:var(--tinta);color:#fff;border-radius:8px;width:46px;height:46px;font-family:Inter,sans-serif;font-weight:700;font-size:22px}
+#game[data-skin=seria] .go .cuenta{background:color-mix(in srgb,var(--tinta) 8%,#fff);border:0;border-radius:8px;font-family:Inter,sans-serif;font-weight:700;font-size:20px}
+#game[data-skin=seria] .go .barra{background:var(--cian);height:5px}
+#game[data-skin=seria] .go.bien{background:color-mix(in srgb,var(--menta) 16%,#fff)!important;border-color:var(--menta);box-shadow:0 0 0 2px var(--menta)}
+#game[data-skin=seria] .go.bien .letra{background:var(--menta)}
+#game[data-skin=seria] .go.mal{opacity:.45;transform:none}
+#game[data-skin=seria] .camcaja .vid{border-radius:6px}
+#game[data-skin=seria] .gbar{background:#fff;border-top:1px solid color-mix(in srgb,var(--tinta) 18%,#fff)}
+#game[data-skin=seria] .btn{border:1px solid var(--tinta);border-radius:8px;box-shadow:none;font-family:Inter,sans-serif;font-weight:700;font-size:16px;letter-spacing:.01em;background:#fff}
+#game[data-skin=seria] .btn:hover,#game[data-skin=seria] .btn:active{transform:none;box-shadow:none;background:color-mix(in srgb,var(--tinta) 8%,#fff)}
+#game[data-skin=seria] .btn.amarillo{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+#game[data-skin=seria] .alu{border:1px solid color-mix(in srgb,var(--tinta) 18%,#fff);border-radius:6px;background:#fff;font-family:Inter,sans-serif;font-weight:500}
+#game[data-skin=seria] .alu i{border-radius:4px;background:color-mix(in srgb,var(--tinta) 11%,#fff);font-family:Inter,sans-serif;font-weight:700}
+#game[data-skin=seria] .contador{border:1px solid color-mix(in srgb,var(--tinta) 18%,#fff);border-radius:8px;background:color-mix(in srgb,var(--tinta) 8%,#fff);font-family:Inter,sans-serif;font-weight:700;font-size:18px}
+#game[data-skin=seria] .rw .pos{border-radius:6px;background:var(--tinta);font-family:Inter,sans-serif;font-weight:700;font-size:16px}
+#game[data-skin=seria] .rw .rn,#game[data-skin=seria] .rw .rp,#game[data-skin=seria] .rw .rm{font-family:Inter,sans-serif;font-weight:700}
+#game[data-skin=seria] .rw .pista{border:1px solid color-mix(in srgb,var(--tinta) 18%,#fff);border-radius:6px;background:color-mix(in srgb,var(--tinta) 8%,#fff)}
+#game[data-skin=seria] .rw .bar{border-radius:5px;background:var(--cian)}
+#game[data-skin=seria] .rw .gan{border:0;background:color-mix(in srgb,var(--menta) 16%,#fff);color:var(--menta);border-radius:6px}
+#game[data-skin=seria] .pod{border:1px solid color-mix(in srgb,var(--tinta) 18%,#fff);border-radius:8px 8px 0 0;box-shadow:none;font-family:Inter,sans-serif;font-weight:700}
+#game[data-skin=seria] .pod.p1{background:var(--amarillo)}.pod.p2{background:#fff}
+#game[data-skin=seria] .pod.p2{background:color-mix(in srgb,var(--tinta) 11%,#fff)}#game[data-skin=seria] .pod.p3{background:color-mix(in srgb,var(--rosa) 14%,#fff)}
+#game[data-skin=seria] .pod .pt{border:0;background:rgba(255,255,255,.7)}
+
+/* ---------- 3) JUVENIL: arcade neón ---------- */
+#game[data-skin=neon]{--nbg:color-mix(in srgb,var(--tinta) 62%,#0a0020);--npan:color-mix(in srgb,var(--nbg) 78%,#fff);--nline:color-mix(in srgb,var(--rosa) 45%,var(--cian));--papel:var(--npan);--niebla:var(--npan);--fila:var(--npan);--cian-f:var(--npan);--rosa-f:var(--npan);--hielo:var(--nbg);--punto:transparent;--naranja-f:color-mix(in srgb,var(--nbg) 80%,var(--rosa));--menta-f:color-mix(in srgb,var(--nbg) 78%,var(--menta));
+  color:#fff;background:radial-gradient(900px 500px at 15% -10%,color-mix(in srgb,var(--nline) 55%,transparent),transparent 60%),radial-gradient(800px 500px at 100% 110%,color-mix(in srgb,var(--rosa) 35%,transparent),transparent 60%),var(--nbg);font-family:"Nunito",sans-serif}
+#game[data-skin=neon] .gtop{background:rgba(255,255,255,.05);border-bottom:2px solid var(--nline);color:#fff}
+#game[data-skin=neon] .gtop .prog{font-family:"Lilita One",sans-serif;font-weight:400;font-size:26px;color:var(--cian);text-shadow:0 0 14px color-mix(in srgb,var(--cian) 80%,transparent)}
+#game[data-skin=neon] .reloj{font-family:"Lilita One",sans-serif;font-weight:400;background:var(--rosa);color:#fff;border:3px solid #fff;border-radius:16px;box-shadow:0 0 22px color-mix(in srgb,var(--rosa) 75%,transparent)}
+#game[data-skin=neon] .reloj.poco{background:var(--amarillo);color:var(--nbg)}
+#game[data-skin=neon] .sticker{background:rgba(255,255,255,.06);border:2px solid var(--nline);border-radius:20px;box-shadow:0 0 20px color-mix(in srgb,var(--nline) 40%,transparent);color:#fff}
+#game[data-skin=neon] .gq{font-family:"Lilita One",sans-serif;font-weight:400;font-size:clamp(28px,3.8vw,50px);line-height:1.1;background:linear-gradient(135deg,color-mix(in srgb,var(--nbg) 62%,var(--cian)),color-mix(in srgb,var(--nbg) 58%,var(--rosa)));border:3px solid var(--cian);box-shadow:0 0 26px color-mix(in srgb,var(--cian) 50%,transparent);border-radius:22px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#game[data-skin=neon] .gq .letra{background:var(--cian);color:var(--nbg);border:0;border-radius:14px;font-family:"Lilita One",sans-serif;font-weight:400}
+#game[data-skin=neon] .go{border:3px solid rgba(255,255,255,.92);border-radius:20px;font-family:"Lilita One",sans-serif;font-weight:400;font-size:clamp(22px,2.7vw,34px);color:var(--nbg);box-shadow:0 6px 0 rgba(0,0,0,.45)}
+#game[data-skin=neon] .go.A{background:var(--cian);box-shadow:0 6px 0 rgba(0,0,0,.45),0 0 26px color-mix(in srgb,var(--cian) 60%,transparent)}
+#game[data-skin=neon] .go.B{background:var(--rosa);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.45),0 0 26px color-mix(in srgb,var(--rosa) 60%,transparent)}
+#game[data-skin=neon] .go.C{background:var(--amarillo);box-shadow:0 6px 0 rgba(0,0,0,.45),0 0 26px color-mix(in srgb,var(--amarillo) 55%,transparent)}
+#game[data-skin=neon] .go.D{background:var(--menta-c);box-shadow:0 6px 0 rgba(0,0,0,.45),0 0 26px color-mix(in srgb,var(--menta-c) 55%,transparent)}
+#game[data-skin=neon] .go .letra{background:var(--nbg);color:#fff;border-radius:14px;font-family:"Lilita One",sans-serif;font-weight:400;width:56px;height:56px}
+#game[data-skin=neon] .go .cuenta{background:var(--nbg);color:#fff;border:0;border-radius:12px;font-family:"Lilita One",sans-serif;font-weight:400}
+#game[data-skin=neon] .go .barra{background:var(--nbg);opacity:.7}
+#game[data-skin=neon] .go.bien{background:var(--menta);color:var(--nbg);box-shadow:0 6px 0 rgba(0,0,0,.45),0 0 40px color-mix(in srgb,var(--menta) 90%,transparent)}
+#game[data-skin=neon] .go.mal{opacity:.28}
+#game[data-skin=neon] .camcaja .vid{border-radius:12px;border:2px solid var(--nline)}
+#game[data-skin=neon] .gbar{background:color-mix(in srgb,var(--nbg) 70%,#000);border-top:2px solid var(--nline)}
+#game[data-skin=neon] .btn{background:var(--npan);color:#fff;border:2px solid var(--cian);border-radius:14px;box-shadow:0 4px 0 color-mix(in srgb,var(--cian) 35%,transparent);font-family:"Lilita One",sans-serif;font-weight:400;font-size:19px}
+#game[data-skin=neon] .btn.amarillo{background:var(--amarillo);color:var(--nbg);border-color:var(--amarillo);box-shadow:0 4px 0 color-mix(in srgb,var(--amarillo) 40%,transparent),0 0 20px color-mix(in srgb,var(--amarillo) 55%,transparent)}
+#game[data-skin=neon] .alu{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.4);font-family:"Nunito",sans-serif;font-weight:700}
+#game[data-skin=neon] .alu i{background:var(--nline);color:#fff;font-family:"Lilita One",sans-serif;font-weight:400}
+#game[data-skin=neon] .alu.ya,#game[data-skin=neon] .alu.bien{background:var(--menta);color:var(--nbg);border-color:var(--menta)}
+#game[data-skin=neon] .alu.mal{background:var(--rosa);border-color:var(--rosa)}
+#game[data-skin=neon] .contador{background:var(--nline);color:#fff;border:0;border-radius:14px;font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px}
+#game[data-skin=neon] .rw .pos{background:var(--rosa);border-radius:10px;font-family:"Lilita One",sans-serif;font-weight:400}
+#game[data-skin=neon] .rw .rn{font-family:"Lilita One",sans-serif;font-weight:400;color:#fff}
+#game[data-skin=neon] .rw .rp{font-family:"Lilita One",sans-serif;font-weight:400;color:var(--amarillo)}
+#game[data-skin=neon] .rw .rm{color:#fff}
+#game[data-skin=neon] .rw .pista{background:rgba(255,255,255,.08);border:2px solid var(--nline);border-radius:12px}
+#game[data-skin=neon] .rw .bar{background:linear-gradient(90deg,var(--rosa),var(--amarillo));border-radius:8px}
+#game[data-skin=neon] .rw .gan{background:var(--menta);color:var(--nbg);border:0}
+#game[data-skin=neon] .rw .sube{color:var(--menta)}
+#game[data-skin=neon] .pod{border:3px solid #fff;border-radius:16px 16px 0 0;box-shadow:0 0 24px color-mix(in srgb,var(--nline) 60%,transparent);font-family:"Lilita One",sans-serif;font-weight:400;color:var(--nbg)}
+#game[data-skin=neon] .pod.p1{background:var(--amarillo)}#game[data-skin=neon] .pod.p2{background:var(--cian)}#game[data-skin=neon] .pod.p3{background:var(--rosa);color:#fff}
+#game[data-skin=neon] .pod .pt{border:0;background:var(--nbg);color:#fff}
+
+/* ajustes comunes */
+#game[data-skin] .gmain.cerrada .go{font-size:clamp(18px,1.9vw,26px);padding:12px 14px;gap:10px;min-height:76px}
+#game[data-skin] .gmain.cerrada .go .letra{width:44px;height:44px;font-size:24px}
+#game[data-skin] .gmain.cerrada .go .cuenta{font-size:22px;min-width:40px}
+#game[data-skin=papel] h1,#game[data-skin=papel] h2,#game[data-skin=papel] h3{font-family:"Caveat Brush",cursive;font-weight:400;font-size:34px}
+#game[data-skin=seria] h1,#game[data-skin=seria] h2,#game[data-skin=seria] h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600}
+#game[data-skin=neon] h1,#game[data-skin=neon] h2,#game[data-skin=neon] h3{font-family:"Lilita One",sans-serif;font-weight:400;color:#fff}
+#game[data-skin=neon] .tx,#game[data-skin=neon] .reac .tx{color:var(--nbg)}
+#game[data-skin=neon] table{background:var(--npan);border:2px solid var(--nline);color:#fff}
+#game[data-skin=neon] th{background:var(--nline);font-family:"Lilita One",sans-serif;font-weight:400}
+#game[data-skin=neon] td{border-color:rgba(255,255,255,.12)}

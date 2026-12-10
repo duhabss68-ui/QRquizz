@@ -2,8 +2,8 @@ const fs=require('fs');const r=f=>fs.readFileSync(f,'utf8');
 let t=r('src/index.tpl.html');
 const rep=(k,v)=>{t=t.split(k).join('\u0000'+k+'\u0000');const parts=t.split('\u0000'+k+'\u0000');t=parts.join(v);};
 const fuente=(fam,peso,f)=>"@font-face{font-family:'"+fam+"';font-weight:"+peso+";font-style:normal;font-display:swap;src:url(data:font/woff2;base64,"+fs.readFileSync(f).toString('base64')+") format('woff2')}\n";
-const FUENTES=fuente('Alfa Slab One',400,'node_modules/@fontsource/alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff2')+fuente('Nunito',400,'node_modules/@fontsource/nunito/files/nunito-latin-400-normal.woff2')+fuente('Nunito',800,'node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2');
-t=t.split('/*__CSS__*/').join(FUENTES+r('src/estilos.css')+'\n'+r('src/tema.css'));
+const FUENTES=fuente('Alfa Slab One',400,'node_modules/@fontsource/alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff2')+fuente('Nunito',400,'node_modules/@fontsource/nunito/files/nunito-latin-400-normal.woff2')+fuente('Nunito',800,'node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2')+fuente('Caveat Brush',400,'node_modules/@fontsource/caveat-brush/files/caveat-brush-latin-400-normal.woff2')+fuente('Lilita One',400,'node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2')+fuente('Source Serif 4',600,'node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff2')+fuente('Inter',500,'node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2')+fuente('Inter',700,'node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2');
+t=t.split('/*__CSS__*/').join(FUENTES+r('src/estilos.css')+'\n'+r('src/tema.css')+'\n'+r('src/skins.css'));
 // reemplazo seguro (sin patrones $)
 const put=(k,v)=>{const i=t.indexOf(k);t=t.slice(0,i)+v+t.slice(i+k.length);};
 put('/*__JSQR__*/',r('node_modules/jsqr/dist/jsQR.js'));
