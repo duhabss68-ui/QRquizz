@@ -140,11 +140,11 @@ function aplicaTema(efecto){
 }
 const ESTILOS={papel:{n:'Papeles (original)',e:'📝'},seria:{n:'Serio',e:'📘'},neon:{n:'Juvenil (neón)',e:'🎮'},clasico:{n:'Lotería (clásico)',e:'🎲'}};
 function estiloActual(){const e=D.opts&&D.opts.estilo;let ok=true;try{ok=!!(window.CSS&&CSS.supports&&CSS.supports('color','color-mix(in srgb,red,blue)'));}catch(x){}return ok?(ESTILOS[e]?e:'papel'):'clasico';}
-function aplicaEstilo(){const g=$('#game');if(!g)return;const e=estiloActual();if(e==='clasico')g.removeAttribute('data-skin');else g.dataset.skin=e;}
+function aplicaEstilo(){const g=$('#game'),e=estiloActual();if(g){if(e==='clasico')g.removeAttribute('data-skin');else g.dataset.skin=e;}if(e==='clasico')document.body.removeAttribute('data-estilo');else document.body.dataset.estilo=e;}
 function llenaEstilos(){
   const s=$('#selEstilo');if(!s)return;const cur=estiloActual();
   s.innerHTML=Object.keys(ESTILOS).map(k=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+ESTILOS[k].e+' '+ESTILOS[k].n+'</option>').join('');
-  s.onchange=()=>{D.opts.estilo=s.value;guardar();aplicaEstilo();aviso('Estilo «'+ESTILOS[s.value].n+'» listo: se ve en la pantalla del juego al darle ¡Empezar! 🎮');};
+  s.onchange=()=>{D.opts.estilo=s.value;guardar();aplicaEstilo();aviso('Estilo: '+ESTILOS[s.value].n);};
 }
 function llenaTemas(){
   const s=$('#selTema');if(!s)return;const cur=(D.opts&&D.opts.tema)||'auto';
@@ -536,7 +536,6 @@ function vJugar(){
   '<label class="cmp" style="display:flex;gap:10px;align-items:center;margin-top:16px"><input type="checkbox" id="jso" '+(o.sound?'checked':'')+' style="width:22px;height:22px;accent-color:var(--menta)"> 🔊 Sonidos divertidos</label>'+
   '<label class="cmp" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="jno" '+(o.names?'checked':'')+' style="width:22px;height:22px;accent-color:var(--menta)"> 👀 Mostrar nombres en pantalla</label>'+
   '<label class="cmp" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="jhi" '+(o.hires?'checked':'')+' style="width:22px;height:22px;accent-color:var(--menta)"> 🔍 Lectura de alta calidad (más lejos, más lenta)</label></div></div>'+
-  '<p class="nota" style="text-align:center;margin-top:18px">🎨 Estilo del juego: <b>'+ESTILOS[estiloActual()].n+'</b> (se cambia arriba, junto al tema). Solo cambia la pantalla del juego, no estas pantallas.</p>'+
   '<div class="fila" style="margin-top:24px;justify-content:center"><button class="btn menta grande" onclick="empezar()">🎮 ¡Empezar!</button></div>';
 }
 
