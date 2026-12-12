@@ -203,6 +203,9 @@ footer{text-align:center;color:#4b5b7a;font-size:14px;padding:10px 0 30px}
 .logoimg{width:44px;height:44px;flex:none}
 @media (max-width:560px){.logoimg{width:34px;height:34px}}
 
+.mbban{max-width:1100px;margin:10px auto 0;padding:6px 14px;font-size:14px;font-weight:700;color:#4b5b7a}
+.mbban[hidden]{display:none}
+
 /* ===== TEMAS: lotería mexicana + papel picado, con versiones de temporada ===== */
 body{--fT:"Alfa Slab One","Rockwell","Georgia",serif;--fX:"Nunito","Segoe UI",Arial,sans-serif;font-synthesis:none;--papel:#FFFBF0;--fila:#FBF1DA}
 body[data-tema=fiesta]{--tinta:#2A1B3D;--amarillo:#FFB703;--cian:#00A6A6;--cian-c:#8EDCD6;--cian-f:#DDF6F3;--rosa:#E4007C;--rosa-c:#FFA3CF;--rosa-f:#FFE0EF;--menta:#35A55F;--menta-c:#AEE5C1;--menta-f:#DDF5E6;--naranja:#F4511E;--naranja-f:#FFE3D6;--crema:#FFEFB8;--hielo:#FFF4DC;--punto:#F0D9AE;--niebla:#E7D6B8;--papel:#FFFBF0;--fila:#FBF1DA}
@@ -418,6 +421,7 @@ body[data-tema=normal] .sticker,body[data-tema=normal] .card.sticker{border-radi
   <select class="temasel" id="selEstilo" aria-label="Estilo del juego"></select>
   <select class="temasel" id="selTema" aria-label="Tema de temporada"></select>
 </div><div class="picado" aria-hidden="true"></div></header>
+<div id="mbBanner" class="mbban" hidden></div>
 <main class="wrap" id="vista"></main>
 <footer>Hecho por el Prof. Nicolás Contreras Medina · Funciona sin internet</footer>
 <div id="game"></div>
@@ -14268,7 +14272,7 @@ const ILL={
 
 /* ===== navegación ===== */
 let ui={tab:'inicio',set:null,grp:null};
-function ir(t,extra){ui=Object.assign({tab:t,set:null,grp:null},extra||{});pintar();window.scrollTo(0,0);}
+function ir(t,extra){ui=Object.assign({tab:t,set:null,grp:null},extra||{});pintar();window.scrollTo(0,0);if(t==='inicio')mbListo();}
 function pintar(){
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===ui.tab));
   const v=$('#vista');
@@ -14480,7 +14484,7 @@ function aplicaPegado(id){
 /* ----- ALUMNOS Y TARJETAS ----- */
 function vAlumnos(){
   if(ui.grp){const g=D.groups.find(x=>x.id===ui.grp);if(g)return vEditorGrupo(g);}
-  const lista=D.groups.map(g=>'<div class="lista-item" onclick="ir(\'alumnos\',{grp:\''+g.id+'\'})"><span style="font-size:28px">👥</span><span class="t">'+esc(g.name)+'</span><span class="s">'+nombres(g).length+' alumnos</span></div>').join('');
+  const lista=D.groups.map(g=>'<div class="lista-item" onclick="ir(\'alumnos\',{grp:\''+g.id+'\'})"><span style="font-size:28px">'+(g.origen==='mb'?'📒':'👥')+'</span><span class="t">'+esc(g.name)+'</span><span class="s">'+nombres(g).length+' alumnos</span></div>').join('');
   return banda('rosa','alumnos','Mis grupos y tarjetas','Crea un grupo, anota a tus alumnos e imprime sus tarjetas con QR.')+
   (lista||'<div class="aviso"><div>'+qubi('feliz',56)+'</div><div><b>Aún no tienes grupos.</b><br>Crea uno y te ayudo a imprimir las tarjetas.</div></div>')+
   '<div class="fila" style="margin-top:18px"><button class="btn amarillo grande" onclick="nuevoGrupo()">➕ Nuevo grupo</button></div>';
@@ -14490,10 +14494,11 @@ const getG=id=>D.groups.find(x=>x.id===id);
 function vEditorGrupo(g){
   const n=nombres(g).length;
   return '<div class="fila" style="margin-top:20px"><button class="btn chico" onclick="ir(\'alumnos\')">← Mis grupos</button></div>'+
-  '<div class="grid2" style="margin-top:18px"><div class="sticker card"><label class="cmp" for="gn">Nombre del grupo</label><input type="text" id="gn" value="'+esc(g.name)+'" oninput="getG(\''+g.id+'\').name=this.value;guardar()">'+
-  '<label class="cmp" for="gl">Lista de alumnos <span class="nota">(uno por renglón; puedes pegarla desde Excel)</span></label><textarea id="gl" rows="12" oninput="listaG(\''+g.id+'\',this.value)" placeholder="Ana López\nBeto Ruiz\nCarla Soto…">'+esc((g.names||[]).join('\n'))+'</textarea>'+
-  '<label class="cmp" for="gc">…o solo cuántas tarjetas necesitas <span class="nota">(si no escribes nombres)</span></label><input type="number" id="gc" min="1" max="200" value="'+(g.count||30)+'" oninput="getG(\''+g.id+'\').count=Math.max(1,Math.min(200,+this.value||1));guardar();actTarj(\''+g.id+'\')">'+
-  '<p class="nota" style="margin-top:12px">Las tarjetas quedan numeradas en el orden de tu lista. <b>Si cambias el orden, reimprime.</b></p></div>'+
+  '<div class="grid2" style="margin-top:18px"><div class="sticker card"><label class="cmp" for="gn">Nombre del grupo</label><input type="text" id="gn" value="'+esc(g.name)+'"'+(g.origen==='mb'?' readonly':'')+' oninput="getG(\''+g.id+'\').name=this.value;guardar()">'+
+  '<label class="cmp" for="gl">Lista de alumnos <span class="nota">(uno por renglón; puedes pegarla desde Excel)</span></label><textarea id="gl" rows="12"'+(g.origen==='mb'?' readonly':'')+' oninput="listaG(\''+g.id+'\',this.value)" placeholder="Ana López\nBeto Ruiz\nCarla Soto…">'+esc((g.names||[]).join('\n'))+'</textarea>'+
+  (g.origen==='mb'?'<div class="aviso" style="margin-top:12px"><div>📒</div><div><b>Este grupo viene de Mi Bitácora.</b><br>Los nombres se cambian allá. Cada tarjeta lleva el número fijo del alumno, así que no se reimprimen aunque cambie la lista.</div></div>':'')+
+  (g.origen==='mb'?'':'<label class="cmp" for="gc">…o solo cuántas tarjetas necesitas <span class="nota">(si no escribes nombres)</span></label><input type="number" id="gc" min="1" max="200" value="'+(g.count||30)+'" oninput="getG(\''+g.id+'\').count=Math.max(1,Math.min(200,+this.value||1));guardar();actTarj(\''+g.id+'\')">'+
+  '<p class="nota" style="margin-top:12px">Las tarjetas quedan numeradas en el orden de tu lista. <b>Si cambias el orden, reimprime.</b></p>')+'</div>'+
   '<div class="sticker card" style="background:var(--cian-f)"><h3>🖨️ Imprimir tarjetas</h3><p id="ntarj" style="font-weight:700">'+n+' tarjetas</p>'+
   '<label class="cmp" for="gp">Tarjetas por hoja</label><select id="gp"><option value="4">4 por hoja — grandes (mejor para salones grandes)</option><option value="6">6 por hoja — ahorra papel</option></select>'+
   '<div class="fila" style="margin:16px 0 8px"><button class="btn amarillo grande" onclick="imprimir(\''+g.id+'\')">🖨️ Imprimir</button><button class="btn" onclick="imprimir(\''+g.id+'\',1)">Solo 1 de prueba</button></div>'+
@@ -14532,8 +14537,9 @@ function cartaHTML(n,nom,pref){
 function imprimir(id,solo,eq){
   const g=getG(id),per=+$('#gp').value,nm=eq?(g.teams||[]).map(t=>t.name):nombres(g);
   if(!nm.length){aviso(eq?'Primero crea los equipos 🙂':'Primero anota a tus alumnos 🙂');return;}
+  const nums=(!eq&&g.mb)?g.mb.map(x=>x.n):nm.map((_,i)=>i+1);
   const lista=solo?[0]:nm.map((_,i)=>i);let html='';
-  for(let i=0;i<lista.length;i+=per){html+='<div class="hoja tam'+per+'">'+lista.slice(i,i+per).map(k=>cartaHTML(k+1,nm[k],eq?'E':'Q')).join('')+'</div>';}
+  for(let i=0;i<lista.length;i+=per){html+='<div class="hoja tam'+per+'">'+lista.slice(i,i+per).map(k=>cartaHTML(nums[k],nm[k],eq?'E':'Q')).join('')+'</div>';}
   $('#hojas').innerHTML=html;document.body.classList.add('imprimir');
   D.printed=true;guardar();
   const fin=()=>{document.body.classList.remove('imprimir');window.removeEventListener('afterprint',fin);};
@@ -14598,7 +14604,7 @@ function vJugar(){
   }
   const o=D.opts;
   return banda('menta','jugar','¡A jugar!','Elige el grupo y el juego. ¡Y listo!')+
-  '<div class="grid2"><div class="sticker card"><label class="cmp" for="jg">¿Con qué grupo?</label><select id="jg">'+D.groups.map(g=>'<option value="'+g.id+'">'+esc(g.name)+' ('+nombres(g).length+')</option>').join('')+'</select>'+
+  '<div class="grid2"><div class="sticker card"><label class="cmp" for="jg">¿Con qué grupo?</label><select id="jg">'+D.groups.map(g=>'<option value="'+g.id+'"'+(g.id===D.opts.grp?' selected':'')+'>'+(g.origen==='mb'?'📒 ':'')+esc(g.name)+' ('+nombres(g).length+')</option>').join('')+'</select>'+
   '<label class="cmp" for="jc">¿Qué tarjetas usan?</label><select id="jc"><option value="qr"'+(o.cards!=='qz'?' selected':'')+'>🟦 Tarjetas PaperQuiz (las que imprimes aquí)</option><option value="qz"'+(o.cards==='qz'?' selected':'')+'>📄 Q-tarjetas de Quizizz que ya tengo (P1 a P60)</option></select>'+
   '<label class="cmp" for="jm">¿Cómo van a jugar?</label><select id="jm"><option value="ind">🧑 Individual — cada alumno con su tarjeta</option><option value="eq">🤝 Por equipos — una tarjeta por equipo</option></select>'+
   '<label class="cmp" for="js">¿Qué juego de preguntas?</label><select id="js">'+D.sets.filter(s=>s.qs.some(q=>q.t)).map(s=>'<option value="'+s.id+'">'+esc(s.name)+' ('+s.qs.filter(q=>q.t).length+')</option>').join('')+'</select></div>'+
@@ -14613,12 +14619,12 @@ function vJugar(){
 let S=null,stream=null,scanOn=false,reloj=null;
 function empezar(){
   const g=getG($('#jg').value),set=getSet($('#js').value);
-  D.opts={sound:$('#jso').checked,time:+$('#jt').value,names:$('#jno').checked,hires:$('#jhi').checked,cards:$('#jc').value};guardar();
+  D.opts={grp:g.id,sound:$('#jso').checked,time:+$('#jt').value,names:$('#jno').checked,hires:$('#jhi').checked,cards:$('#jc').value};guardar();
   const qs=set.qs.filter(q=>q.t&&q.o.filter(Boolean).length>=2);
   if(!qs.length){aviso('Las preguntas necesitan al menos 2 opciones');return;}
   const eq=$('#jm').value==='eq';
   if(eq&&!(g.teams&&g.teams.length>=2)){aviso('Ese grupo aún no tiene equipos. Créalos en «Alumnos» 🙂');return;}
-  S={g,set,qs,cards:D.opts.cards,mode:eq?'eq':'ind',nm:eq?g.teams.map(t=>t.name):nombres(g),mi:eq?g.teams.map(t=>(t.m||[]).join(', ')):null,idx:-1,fase:'inicio',res:[],cur:{},reads:{},pts:[],racha:[],camOk:false};
+  S={g,set,qs,cards:D.opts.cards,mode:eq?'eq':'ind',n2i:(!eq&&g.mb)?Object.fromEntries(g.mb.map((x,i)=>[x.n,i+1])):null,nm:eq?g.teams.map(t=>t.name):nombres(g),mi:eq?g.teams.map(t=>(t.m||[]).join(', ')):null,idx:-1,fase:'inicio',res:[],cur:{},reads:{},pts:[],racha:[],camOk:false};
   S.nm.forEach((_,i)=>{S.pts[i]=0;S.racha[i]=0;});
   armaJuego();$('#game').classList.add('on');document.body.style.overflow='hidden';
   siguiente();
@@ -14732,6 +14738,7 @@ function terminar(){
    '<div style="overflow:auto;text-align:left;max-width:700px;margin:12px auto"><table><tr><th>#</th><th>'+(S.mode==='eq'?'Equipo':'Alumno')+'</th><th>Puntos</th><th>Aciertos</th></tr>'+top.map((a,k)=>'<tr><td>'+(k+1)+'</td><td>'+esc(a.nom)+(a.mi?'<br><span class="nota">'+esc(a.mi)+'</span>':'')+'</td><td><b>'+a.pts+'</b></td><td>'+a.ok+' / '+tot+'</td></tr>').join('')+'</table></div></div>';
   $('#gbar').innerHTML='<button class="btn" onclick="csv(\''+h.id+'\')">📄 Descargar para Excel</button><button class="btn amarillo grande" onclick="salir(true)">🏠 Volver al inicio</button>';
   sFin();confeti(80);
+  mbResultados(alu,tot);
 }
 function salir(fin){
   if(!fin&&S&&S.fase!=='fin'&&!confirm('¿Salir del juego? Se perderán las respuestas de este juego.'))return;
@@ -14817,7 +14824,7 @@ function procesaFrame(){
   aplica(lect);
   const o=$('#gov');if(o.width!==w){o.width=w;o.height=h;}const c=o.getContext('2d');c.clearRect(0,0,w,h);
   lect.forEach(r=>{
-    const bien=(!r.k||r.k===(S.mode==='eq'?'E':'Q'))&&r.n>=1&&r.n<=S.nm.length&&r.dev<35;
+    const ni=nIdx(r.n),bien=(!r.k||r.k===(S.mode==='eq'?'E':'Q'))&&ni>=1&&ni<=S.nm.length&&r.dev<35;
     c.lineWidth=Math.max(4,w/220);c.strokeStyle=bien?'#22C29A':'#FFD23F';c.beginPath();r.pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.stroke();
     if(bien){const cxp=(r.pts[0].x+r.pts[2].x)/2,cyp=(r.pts[0].y+r.pts[2].y)/2,R=Math.max(14,w/70);
       c.fillStyle='#22C29A';c.beginPath();c.arc(cxp,cyp,R,0,7);c.fill();c.lineWidth=3;c.strokeStyle='#1B2A4A';c.stroke();
@@ -14825,14 +14832,17 @@ function procesaFrame(){
   });
   const e=$('#gcamtxt');if(e&&lect.length===0&&!S.cur[1]&&Object.keys(S.cur).length===0){}
 }
+/* tarjeta leída (número fijo) -> posición en la lista del juego; 0 si nadie la tiene */
+function nIdx(n){return S.n2i?(S.n2i[n]||0):n;}
 function aplica(lect){
   lect.forEach(r=>{
     if(r.k&&r.k!==(S.mode==='eq'?'E':'Q'))return;
-    if(r.n<1||r.n>S.nm.length||r.dev>=35)return;
-    const x=S.reads[r.n]||(S.reads[r.n]={l:null,k:0});
+    const n=nIdx(r.n);
+    if(!n||n<1||n>S.nm.length||r.dev>=35)return;
+    const x=S.reads[n]||(S.reads[n]={l:null,k:0});
     if(x.l===r.letra)x.k++;else{x.l=r.letra;x.k=1;}
-    if(x.k>=2){const idx=LET.indexOf(r.letra),antes=S.cur[r.n];
-      if(antes!==idx){S.cur[r.n]=idx;actualizaAlu(r.n,antes==null);if(antes==null)sPop();}}
+    if(x.k>=2){const idx=LET.indexOf(r.letra),antes=S.cur[n];
+      if(antes!==idx){S.cur[n]=idx;actualizaAlu(n,antes==null);if(antes==null)sPop();}}
   });
 }
 
@@ -14903,13 +14913,78 @@ async function modoCelular(id){
   }catch(e){st('No pude abrir la cámara 😕 Permítela cuando el navegador pregunte.',false);}
 }
 
+/* ===== puente con Mi Bitácora (fase 2) =====
+   Solo actúa si el juego está dentro de un iframe. Abierto solo, no manda ni recibe nada. */
+const enMB=window.parent!==window;
+let mbUlt=null;
+function mbEnvia(m){if(!enMB)return;try{window.parent.postMessage(m,'*');}catch(e){}}
+function mbListo(){mbEnvia({tipo:'pq:listo',v:1});}
+function limpiaTxt(x,max){return String(x==null?'':x).replace(/[\u0000-\u001f]/g,' ').trim().slice(0,max);}
+function recibeGrupo(m){
+  const gid=limpiaTxt(m.grupoId,60);if(!gid||!Array.isArray(m.alumnos))return;
+  const vistos={},al=[];
+  m.alumnos.slice(0,500).forEach(a=>{
+    if(!a||typeof a!=='object')return;
+    const n=Math.floor(+a.n),nom=limpiaTxt(a.nombre,80);
+    if(!(n>=1&&n<=500)||!nom||vistos[n])return;
+    vistos[n]=1;al.push({id:limpiaTxt(a.id,60),n,nombre:nom});
+  });
+  if(!al.length)return;
+  const nombre=limpiaTxt(m.nombre,60)||'Grupo',nivel=limpiaTxt(m.nivel,30);
+  let g=D.groups.find(x=>x.origen==='mb'&&x.mbId===gid),cambio=false;
+  const nuevo={name:nombre,nivel,mb:al,names:al.map(a=>a.nombre),count:al.length};
+  if(!g){g=Object.assign({id:uid(),origen:'mb',mbId:gid},nuevo);D.groups.push(g);cambio=true;}
+  else if(JSON.stringify([g.name,g.nivel,g.mb])!==JSON.stringify([nuevo.name,nuevo.nivel,nuevo.mb])){Object.assign(g,nuevo);cambio=true;}
+  if(D.opts.grp!==g.id){D.opts.grp=g.id;cambio=true;}
+  mbUlt=g.id;
+  if(cambio)guardar();
+  mbBanner();
+  if(cambio&&!S&&!ui.grp)pintar();   // no repinta en pleno juego ni mientras se edita otro grupo
+}
+function mbBanner(){
+  const b=$('#mbBanner');if(!b)return;
+  const g=mbUlt&&getG(mbUlt);
+  if(!g){b.hidden=true;return;}
+  b.hidden=false;b.textContent='📒 Grupo de Mi Bitácora: '+g.name+' · '+g.mb.length+' alumnos';
+}
+function fechaLocal(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function mbResultados(alu,tot){
+  const g=S&&S.g;
+  if(!enMB||!g||g.origen!=='mb'||!g.mb||S.enviado||!(tot>=1&&tot<=100))return;
+  const sal=[],ya={};
+  const suma=(st,pts,ok)=>{if(!st||ya[st.id+'|'+st.n])return;ya[st.id+'|'+st.n]=1;sal.push({id:st.id,n:st.n,nombre:st.nombre,puntos:Math.max(0,Math.round(pts)),aciertos:Math.max(0,Math.min(tot,ok)),de:tot});};
+  if(S.mode==='ind'){
+    alu.forEach((a,i)=>{if(a.res.some(r=>r!=null))suma(g.mb[i],a.pts,a.ok);});
+  }else{
+    const libres={};g.mb.forEach(st=>{(libres[st.nombre]||(libres[st.nombre]=[])).push(st);});
+    alu.forEach((a,i)=>{
+      if(!a.res.some(r=>r!=null))return;
+      ((g.teams&&g.teams[i]&&g.teams[i].m)||[]).forEach(nom=>{const l=libres[nom];if(l&&l.length)suma(l.shift(),a.pts,a.ok);});
+    });
+  }
+  if(!sal.length)return;
+  S.enviado=true;
+  mbEnvia({tipo:'pq:resultados',v:1,id:'pq-'+Date.now(),grupoId:g.mbId,fecha:fechaLocal(),titulo:limpiaTxt(S.set.name,80)||'PaperQuiz',preguntas:tot,alumnos:sal});
+  const f=document.querySelector('#game .gmain>div');
+  if(f)f.insertAdjacentHTML('beforeend','<p class="aviso" style="justify-content:center;max-width:520px;margin:10px auto;font-weight:800">✓ Resultados enviados a Mi Bitácora. Se guardan al volver</p>');
+}
+if(enMB){
+  window.addEventListener('message',e=>{
+    if(e.source!==window.parent)return;
+    const m=e.data;
+    if(!m||typeof m!=='object'||m.v!==1||typeof m.tipo!=='string')return;
+    if(m.tipo==='pq:grupo')try{recibeGrupo(m);}catch(err){console.error(err);}
+  });
+  mbListo();setTimeout(mbListo,1500);
+}
+
 /* ===== arranque ===== */
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>ir(b.dataset.t));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cierraModal();});
 const _cam=new URLSearchParams(location.search).get('cam');
 if(_cam){modoCelular(_cam);}else{let _nuevo=false;try{_nuevo=localStorage.getItem('pq.ultTema')!==temaActual();localStorage.setItem('pq.ultTema',temaActual());}catch(e){}aplicaTema(_nuevo);llenaEstilos();llenaTemas();pintar();}
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{});}
-window.__quizqr={escanear,qrSvg,parsear,ROT,get S(){return S;},D:()=>D,aplica,empezar,cerrar,siguiente};
+window.__quizqr={recibeGrupo,mbResultados,escanear,qrSvg,parsear,ROT,get S(){return S;},D:()=>D,aplica,empezar,cerrar,siguiente};
 
 </script>
 </body>

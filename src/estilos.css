@@ -183,3 +183,6 @@ footer{text-align:center;color:#4b5b7a;font-size:14px;padding:10px 0 30px}
 
 .logoimg{width:44px;height:44px;flex:none}
 @media (max-width:560px){.logoimg{width:34px;height:34px}}
+
+.mbban{max-width:1100px;margin:10px auto 0;padding:6px 14px;font-size:14px;font-weight:700;color:#4b5b7a}
+.mbban[hidden]{display:none}

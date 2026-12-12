@@ -29,3 +29,9 @@ npm install
 node build.js     # genera dist/ ; copia dist/* a docs/ y a offline/
 ```
 Código en `src/` (app.js, estilos.css, tema.css, index.tpl.html). Pruebas en `pruebas/` (Playwright).
+
+## Conexión con Mi Bitácora (fase 2)
+Dentro de un `<iframe>` de Mi Bitácora, el juego habla por `postMessage` (solo si `window.parent !== window`; abierto solo no manda nada):
+- Juego → MB: `pq:listo` al cargar y al volver al inicio; `pq:resultados` una sola vez al terminar (solo grupos de MB).
+- MB → juego: `pq:grupo` (crea o actualiza el grupo por `grupoId`). La tarjeta «Q7» es el alumno con `n: 7`; si nadie tiene ese número, la lectura se ignora.
+- Prueba: `pruebas/puente-mb.js`.
