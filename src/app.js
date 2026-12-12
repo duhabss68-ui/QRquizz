@@ -139,7 +139,7 @@ function aplicaTema(efecto){
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).getPropertyValue('--tinta').trim();
 }
 const ESTILOS={papel:{n:'Papeles (original)',e:'📝'},seria:{n:'Serio',e:'📘'},neon:{n:'Juvenil (neón)',e:'🎮'},clasico:{n:'Lotería (clásico)',e:'🎲'}};
-function estiloActual(){const e=D.opts&&D.opts.estilo;return ESTILOS[e]?e:'papel';}
+function estiloActual(){const e=D.opts&&D.opts.estilo;let ok=true;try{ok=!!(window.CSS&&CSS.supports&&CSS.supports('color','color-mix(in srgb,red,blue)'));}catch(x){}return ok?(ESTILOS[e]?e:'papel'):'clasico';}
 function aplicaEstilo(){const g=$('#game');if(!g)return;const e=estiloActual();if(e==='clasico')g.removeAttribute('data-skin');else g.dataset.skin=e;}
 function llenaEstilos(){
   const s=$('#selEstilo');if(!s)return;const cur=estiloActual();
